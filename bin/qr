@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+[ $# = 0 ] && { echo "Usage: qr <text|url>" >&2; exit 1; }
+
+IFS=+
+curl -s "https://qrenco.de/$*"

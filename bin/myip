@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+curl -s https://ipwho.is/ |
+    jq -r 'if .success then "IP: \(.ip) (\(.type))\nLocation: \(.city), \(.region), \(.country)\nISP: \(.connection.isp)\nTimezone: \(.timezone.id)" else "IP lookup failed." end'

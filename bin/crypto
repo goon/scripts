@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+set -o pipefail
+
+curl -sG "https://api.coingecko.com/api/v3/coins/markets" \
+    --data-urlencode "vs_currency=usd" \
+    --data-urlencode "ids=bitcoin,ethereum,litecoin" \
+    --data-urlencode "price_change_percentage=24h,7d,30d" |
+    jq -r 'if type != "array" then error("CoinGecko lookup failed - rate limited? try again shortly")
+        else
+          def pct: "\(if . >= 0 then "+" else "" end)\(.*100|round/100)%";
+          def cap: if . >= 1e12 then "$\(./1e12*100|round/100)T"
+                   elif . >= 1e9 then "$\(./1e9*100|round/100)B"
+                   elif . >= 1e6 then "$\(./1e6*100|round/100)M"
+                   else "$\(.)" end;
+          (["COIN", "USD", "24H", "7D", "30D", "MC"] | @tsv),
+          (.[] | [(.symbol | ascii_upcase),
+                  "$\(.current_price*100|round/100)",
+                  (.price_change_percentage_24h_in_currency | pct),
+                  (.price_change_percentage_7d_in_currency | pct),
+                  (.price_change_percentage_30d_in_currency | pct),
+                  (.market_cap | cap)] | @tsv)
+        end' |
+    awk -F'\t' 'function money(s,    n, p, dollars, frac, out) { if (s !~ /^\$/) return s; s = substr(s, 2); n = split(s, p, "."); dollars = p[1]; frac = substr((n > 1 ? p[2] : "") "00", 1, 2); out = ""; while (length(dollars) > 3) { out = "," substr(dollars, length(dollars) - 2) out; dollars = substr(dollars, 1, length(dollars) - 3) } return "$" dollars out "." frac } function change(s, w) { p = sprintf("%*s", w, s); return s ~ /^-/ ? "\033[38;2;239;154;154m" p "\033[0m" : s ~ /^\+/ ? "\033[38;2;165;214;167m" p "\033[0m" : p } function blue(s) { return "\033[38;2;144;202;249m" s "\033[0m" } NR == 1 {printf "%s %s %s %s %s %s\n", blue(sprintf("%-6s", $1)), blue(sprintf("%14s", $2)), blue(sprintf("%10s", $3)), blue(sprintf("%10s", $4)), blue(sprintf("%10s", $5)), blue(sprintf("%14s", $6)); s = ""; for (i = 0; i < 69; i++) s = s "─"; print s; next} {printf "%-6s %14s %s %s %s %14s\n", $1, money($2), change($3, 10), change($4, 10), change($5, 10), $6}'

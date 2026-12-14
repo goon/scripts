@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+[ $# = 0 ] && { echo "Usage: wiki <query>" >&2; exit 1; }
+
+curl -sG "https://en.wikipedia.org/w/api.php" \
+    --data-urlencode "action=query" \
+    --data-urlencode "generator=search" \
+    --data-urlencode "gsrsearch=$*" \
+    --data-urlencode "gsrlimit=1" \
+    --data-urlencode "prop=extracts" \
+    --data-urlencode "explaintext=1" \
+    --data-urlencode "exintro=1" \
+    --data-urlencode "formatversion=2" \
+    --data-urlencode "format=json" |
+    jq -r '.query.pages[0] | if . then "\(.title)\n\n\(.extract)" else "No results found." end'

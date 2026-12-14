@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+notify-send "Download Complete" "nixos.iso (3.8 GB) saved to ~/Downloads" \
+    --app-name="firefox" \
+    --icon="firefox" \
+    --urgency=low
+
+sleep 1
+
+notify-send "Goon" "#general — this is a test message to test notifications: hope you got notified!" \
+    --app-name="Discord Phoenix" \
+    --icon="com.discord.libdiscord" \
+    --urgency=normal
+
+sleep 1
+
+notify-send "Now Playing" "Somebad — Music" \
+    --app-name="spotify" \
+    --icon="spotify-client" \
+    --urgency=low
+
+sleep 1
+
+notify-send "Achievement Unlocked" "ELDEN RING — Maidenless No Longer" \
+    --app-name="Steam" \
+    --icon="steam" \
+    --urgency=low
+
+sleep 1
+
+notify-send "Receiving File" "Receiving screenshot.png (2.4 MB) from Desktop's PC" \
+    --app-name="LocalSend" \
+    --icon="localsend" \
+    --urgency=normal
+
+sleep 1
+
+notify-send "Update Available" "Zed 0.182.3 is available — restart to update" \
+    --app-name="Zed" \
+    --icon="zed" \
+    --urgency=low
+
+sleep 1
+
+notify-send "Connection Lost" "Your connection is no longer protected" \
+    --app-name="Proton VPN" \
+    --icon="proton-vpn-logo" \
+    --urgency=critical
