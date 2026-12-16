@@ -23,7 +23,7 @@
       );
 
       overlays.default = final: prev: {
-        scripts = self.packages.${final.stdenv.hostPlatform.system}.default;
+        goonScripts = self.packages.${final.stdenv.hostPlatform.system}.default;
       };
     };
 }
