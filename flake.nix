@@ -6,7 +6,7 @@
   };
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs, ... }:
     {
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
         system:
@@ -21,5 +21,9 @@
           '';
         }
       );
+
+      overlays.default = final: prev: {
+        scripts = self.packages.${final.stdenv.hostPlatform.system}.default;
+      };
     };
 }
